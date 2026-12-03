@@ -311,6 +311,7 @@ if (adapter) {
     lines: () => recentLines(mainVideo()?.currentTime ?? 0),
     now: () => mainVideo()?.currentTime ?? 0,
     hold,
+    blocked: () => state.locked ? LOCKED[state.locked] : null,
   });
   // The browser-level shortcut (manifest "commands" → background.js) arrives as a message.
   chrome.runtime.onMessage?.addListener((msg) => { if (msg?.sansReport) hotkey.toggle(); });

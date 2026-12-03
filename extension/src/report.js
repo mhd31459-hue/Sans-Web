@@ -218,7 +218,9 @@ export function installReportHotkey({ onReport, onRate, recent = () => null, lin
   const toggle = () => {
     if (Date.now() - lastToggle < 400) return;
     lastToggle = Date.now();
-    picker ? finish() : open();
+    if (picker) return finish();
+    const why = blocked();
+    if (why) toast(why, 6000); else open();
   };
 
   // Capture phase on window: runs before most of the player's own shortcuts.

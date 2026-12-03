@@ -75,8 +75,9 @@ const BOX = "position:fixed;left:50%;bottom:12%;top:auto;right:auto;margin:0;tra
 // lines on the player's clock ({ start, end, text }); hold() pauses the video and returns
 // a function that resumes it (if it was playing). Returns toggle(), which the
 // browser-level shortcut (background.js → message) also calls, because a player can
-// swallow keys before a page listener sees them.
-export function installReportHotkey({ onReport, onRate, recent = () => null, lines = () => [], hold = () => () => {}, now = () => 0 }) {
+// swallow keys before a page listener sees them. blocked() returns why the picker can't
+// open (Sans is off until the browser is linked to an approved account), or null.
+export function installReportHotkey({ onReport, onRate, recent = () => null, lines = () => [], hold = () => () => {}, now = () => 0, blocked = () => null }) {
   let picker = null, timer = 0, lastToggle = 0, keys = [], onKey = null, resume = null;
 
   const close = () => { picker?.remove(); picker = null; clearTimeout(timer); keys = []; onKey = null; };

@@ -1,6 +1,7 @@
 // Sans Maps — browse and correct community filter maps.
-// Reads are public. Signed-in users can vote on segments and add or correct them;
-// row-level security enforces that (supabase/migrations/), not this page.
+// Invite-only: only approved accounts (the "members" list) can see or change maps.
+// Row-level security enforces that (supabase/migrations/…members_only.sql), not this page;
+// the page only explains it.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
 import { fmt, parse, esc } from "./time.js";

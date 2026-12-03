@@ -6,7 +6,7 @@ import { SITE } from "./src/config.js";
 
 const $ = (id) => document.getElementById(id);
 const ACTION_LABEL = { off: "Allow", mute: "Mute", cover: "Cover", skip: "Skip" };
-let state;
+let state, notApproved = false;
 
 const current = () => state.profiles.find(p => p.id === state.activeProfile);
 const status = (text, err) => { $("sync").textContent = text; $("sync").className = "small " + (err ? "err" : "muted"); };

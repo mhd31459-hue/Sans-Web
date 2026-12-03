@@ -56,9 +56,7 @@ function render() {
     ? `<div class="cap">Account</div>${esc(a.email || "Linked")} · profiles sync with the website.
        <div class="row" style="margin-top:8px"><a href="${SITE}#/account" target="_blank">Edit on website</a>
        <span style="flex:1"></span><button id="unlink" class="ghost">Unlink</button></div>`
-    : `<div class="cap">Account</div>Profiles are saved in this browser only.
-       <a href="${SITE}#/account" target="_blank">Sign in on the website</a> to sync them, use them on other
-       devices, and rate scenes from the player.`;
+    : `<div class="cap">Account</div>Not linked. Profiles are saved in this browser only.`;
   $("unlink")?.addEventListener("click", async () => { await unlink(); state = await loadState(); render(); status("Unlinked"); });
 }
 

@@ -23,6 +23,7 @@ const CATS = CATEGORIES;   // profanity, blasphemy, nudity, sex, violence
 const SERVICE = { prime: "Prime Video", disney: "Disney+", netflix: "Netflix" };
 const view = document.getElementById("view");
 let user = null;
+let member = null;         // is this account approved? (null = couldn't check)
 let myVotes = new Map();   // segment_id -> vote
 let mySeverity = new Map(); // segment_id -> my strength rating (1–3)
 const API = SUPABASE_URL + "/functions/v1";

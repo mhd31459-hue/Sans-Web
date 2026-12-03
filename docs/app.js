@@ -137,10 +137,10 @@ async function renderHome() {
   for (const s of segs ?? []) {
     const c = counts.get(s.title_id) ?? {}; c[s.category] = (c[s.category] ?? 0) + 1; counts.set(s.title_id, c);
   }
-  view.innerHTML = `<div class="hero"><p class="word">SANS</p><p>filter maps for the shows you already watch.</p></div>
+  view.innerHTML = `${HERO}
     <h2>Maps</h2>
     <p class="muted small">Made automatically when someone watches with the Sans extension and captions on.
-    Sign in to confirm, correct, or add scenes.</p>
+    Confirm, correct, or add scenes below.</p>
     ${titles?.length ? `<ul class="titles">${titles.map(t => {
       const c = counts.get(t.id) ?? {};
       const chips = CATS.filter(k => c[k]).map(k => `<span class="chip ${k}">${c[k]} ${k}</span>`).join("");

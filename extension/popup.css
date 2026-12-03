@@ -28,3 +28,6 @@ button:disabled { opacity: .35; cursor: default; }
 .account { border-bottom: 0; }
 .account a { color: var(--volt); }
 .err { color: var(--danger); }
+.off { background: #1f1f0a; border-bottom-color: #3a3a10; }
+.off strong { color: var(--volt); }
+.off a { color: var(--volt); }

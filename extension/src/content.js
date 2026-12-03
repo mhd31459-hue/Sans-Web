@@ -218,8 +218,6 @@ async function syncTrack() {
 async function report(category, severity, span = null) {
   const v = mainVideo();
   if (!v || !state.titleId) { toast("Sans: no title found on this page."); return; }
-  if (state.locked === "approval") { toast(LOCKED.approval, 5000); return; }
-  state.locked = null;   // say it again if it's still not linked
   const headers = await auth();
   if (!headers) return;
   const t = v.currentTime;

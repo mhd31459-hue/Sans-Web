@@ -58,7 +58,8 @@ email address there, to show which account it's linked to.</p>
 <h2>Accounts</h2>
 <p>Sans is invite-only for now: seeing maps and using the extension need an approved account. Supabase stores:</p>
 <ul>
-  <li>your email address, to sign you in;</li>
+  <li>your email address, to sign you in and to check it's on the list of approved accounts;</li>
+  <li>if you set one, your password, stored by Supabase only as a one-way hash;</li>
   <li>your profiles: their names and filter settings;</li>
   <li>linked devices: a label such as "Chrome extension on Mac", when each was linked and last used, and a
   one-way hash of its token (not the token itself). Unlink a device on the Profiles page and its token stops working;</li>

@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
   const denied = refuse(dev);
   if (denied) return denied;
   const uid = dev!.uid;
-  db.from("devices").update({ last_seen: new Date().toISOString() }).eq("id", dev.id).then(() => {});
+  db.from("devices").update({ last_seen: new Date().toISOString() }).eq("id", dev!.id).then(() => {});
 
   const listProfiles = async () => (await db.from("household_profiles").select(PROFILE_COLUMNS)
     .eq("owner", uid).order("position").order("created_at")).data ?? [];

@@ -45,6 +45,8 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: u, error } = jwt ? await db.auth.getUser(jwt) : { data: null, error: true };
     if (error || !u?.user) return json({ error: "sign in on the website first" }, 401);
+    const { data: member } = await db.rpc("is_member", { uid: u.user.id });
+    if (member !== true) return json({ error: "this account isn't approved for Sans yet" }, 403);
     const { count } = await db.from("devices").select("id", { count: "exact", head: true }).eq("user_id", u.user.id);
     if ((count ?? 0) >= MAX_DEVICES) return json({ error: `at most ${MAX_DEVICES} linked devices; unlink one first` }, 409);
     const token = newToken();

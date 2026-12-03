@@ -102,13 +102,43 @@ function watchCaptions() {
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 
+// ── Invite-only ─────────────────────────────────────────────────────────────
+// Sans does nothing until this browser is linked to an approved account: no map is
+// fetched, no captions are sent, nothing is filtered. Say so once per title.
+const LOCKED = {
+  signin: "Sans is off. Sign in on the Sans website and link this browser to turn it on (click the Sans icon).",
+  approval: "Sans is off: this account isn't approved yet. Sans is invite-only for now.",
+};
+function locked(why) {
+  if (state.locked === why) return;
+  state.locked = why;
+  toast(LOCKED[why], 7000);
+}
+// The device header for every request, or null (and a notice) when not linked.
+async function auth() {
+  const token = await deviceToken();
+  if (!token) { locked("signin"); return null; }
+  return { "x-sans-device": token };
+}
+// 401: unlinked on the website; 403: the account isn't (or is no longer) approved.
+async function refused(r) {
+  if (r.status !== 401 && r.status !== 403) return false;
+  await noteRefusal(r.status);
+  applyMap([]);
+  locked(r.status === 401 ? "signin" : "approval");
+  return true;
+}
+
 async function loadMap() {
-  state.mine = []; state.lastFiltered = null;
+  state.mine = []; state.lastFiltered = null; state.locked = null;
   applyMap([]);
   state.titleId = adapter.titleId(location);
   if (!state.titleId || !API_READY) return;
+  const headers = await auth();
+  if (!headers) return;
   try {
-    const r = await fetch(`${API}/map?service=${adapter.name}&title=${encodeURIComponent(state.titleId)}`);
+    const r = await fetch(`${API}/map?service=${adapter.name}&title=${encodeURIComponent(state.titleId)}`, { headers });
+    if (await refused(r)) return;
     if (r.ok) applyMap((await r.json()).segments || []);
   } catch { /* offline / no map yet — play unfiltered */ }
 }

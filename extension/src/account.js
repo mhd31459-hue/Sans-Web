@@ -23,6 +23,18 @@ async function call(token, action, body = {}) {
   return data;
 }
 
+// Sans is invite-only: every request to the server carries this browser's device token,
+// and the server checks the account behind it is approved. null = not linked.
+export async function deviceToken() {
+  const { account } = await get("account");
+  return account?.token || null;
+}
+
+// The server said this device is unlinked (401) or the account isn't approved (403).
+export async function noteRefusal(status) {
+  if (status === 401) await set({ account: null });
+}
+
 const tidy = (list) => list.map(p => ({ id: p.id, name: String(p.name).slice(0, 40), settings: clean(p.settings) }));
 
 // Always returns at least one profile. Migrates the pre-profile "prefs" setting once.

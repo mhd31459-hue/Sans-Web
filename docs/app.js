@@ -117,6 +117,8 @@ async function loadMyVotes() {
 // ── Routing ────────────────────────────────────────────────────────────────
 addEventListener("hashchange", route);
 function route() {
+  if (!user) return renderSignIn();
+  if (!member) return renderNotApproved();
   if (location.hash.startsWith("#/account")) return renderAccount();
   const m = location.hash.match(/^#\/t\/(\d+)/);
   return m ? renderTitle(+m[1]) : renderHome();

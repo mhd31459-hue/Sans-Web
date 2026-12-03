@@ -33,13 +33,15 @@ captures, copies or downloads video or audio.</p>
 The IP address itself is not stored, and the counts are deleted after about two days.</p>
 <ul>
   <li><strong>"Missed one" reports:</strong> when you press Option/Alt+M and pick a category and strength,
-  the extension sends the title, the playhead time, the category and the strength. Reports are anonymous.</li>
-  <li><strong>If you link the extension to an account:</strong> it sends a device token with requests for your
-  profiles and with your ratings of scenes ("that was strong", "shouldn't be filtered"), so they're tied to your account.</li>
+  the extension sends the title, the playhead time, the category and the strength.</li>
+  <li><strong>Your device token:</strong> Sans is invite-only, so every request also carries the linked
+  account's device token, which the server uses to check the account is approved. Your profiles and your
+  ratings of scenes ("that was strong", "shouldn't be filtered") are tied to your account. Reports and map
+  requests are not stored with your account.</li>
 </ul>
-<p>Without a linked account, requests contain no name, email, account, cookies or browsing history. The
-extension has no analytics or tracking. Besides the three services above, it runs only on this website,
-to let the website link it to your account.</p>
+<p>Until the extension is linked to an approved account it sends nothing and filters nothing. Requests
+contain no name, email, cookies or browsing history. The extension has no analytics or tracking. Besides
+the three services above, it runs only on this website, to let the website link it to your account.</p>
 
 <h2>Who processes it</h2>
 <ul>

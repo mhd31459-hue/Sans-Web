@@ -9,18 +9,17 @@
 // A device holds its own long random token rather than the website's session, so the
 // website and the extension never fight over one rotating refresh token, and a device
 // can be unlinked on its own. Only the token's SHA-256 is stored.
+//
+// Sans is invite-only: linking, and everything a linked device does, needs an account on
+// the members list (403 "not approved" otherwise).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { CORS, hit, clientKey } from "../_shared/guard.ts";
+import { CORS, hit, clientKey, sha256, linkedDevice, refuse } from "../_shared/guard.ts";
 
 const MAX_DEVICES = 10, MAX_PROFILES = 8;
 const LIMIT = { windowS: 600, max: 120 };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: CORS });
 
-async function sha256(s: string): Promise<string> {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
 function newToken(): string {
   const b = crypto.getRandomValues(new Uint8Array(32));
   return "sd_" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

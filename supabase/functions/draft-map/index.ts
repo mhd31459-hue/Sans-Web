@@ -17,7 +17,7 @@ const GAP_S = 20;   // a stretch this long with no captions is called out to the
 
 
 // ── Abuse limits ────────────────────────────────────────────────────────────
-// The endpoint is public (the extension's code shows its URL), so it's metered.
+// Only approved accounts get in, but each Claude call still costs money, so it's metered.
 // A normal viewing session makes a handful of requests per title; these leave lots of room.
 const LIMITS = {
   requests:    { windowS: 600,   max: 120 },                                          // per viewer, 10 min

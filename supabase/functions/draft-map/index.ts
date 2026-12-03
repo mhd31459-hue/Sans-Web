@@ -8,7 +8,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { titleMap } from "../_shared/segments.ts";
 import { profanitySegments, type Cue, type Seg } from "../_shared/profanity.ts";
-import { CORS, hit, clientKey, TITLE_ID } from "../_shared/guard.ts";
+import { CORS, hit, clientKey, TITLE_ID, linkedDevice, refuse } from "../_shared/guard.ts";
 
 // Haiku is cheap enough to draft every title anyone watches; AI_MODEL can switch to a
 // larger model, which knows more films and their well-known scenes.

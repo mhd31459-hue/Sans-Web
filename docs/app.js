@@ -28,26 +28,62 @@ let myVotes = new Map();   // segment_id -> vote
 let mySeverity = new Map(); // segment_id -> my strength rating (1–3)
 const API = SUPABASE_URL + "/functions/v1";
 
-// ── Auth (email magic link) ────────────────────────────────────────────────
-async function renderAuth() {
+// ── Auth: email + password, or an emailed sign-in link ──────────────────────
+function renderAuth() {
   const el = document.getElementById("auth");
   if (user) {
-    el.innerHTML = `<a href="#/account">Profiles</a><span class="muted small">${esc(user.email)}</span><button id="out">Sign out</button>`;
+    el.innerHTML = `${member ? `<a href="#/account">Profiles</a>` : ""}<span class="muted small">${esc(user.email)}</span><button id="out">Sign out</button>`;
     el.querySelector("#out").onclick = async () => { await db.auth.signOut(); };
-  } else {
-    el.innerHTML = `<form id="signin" class="auth"><input type="email" required placeholder="you@email.com" aria-label="Email">
-      <button class="primary">Sign in to edit</button></form>`;
-    el.querySelector("#signin").onsubmit = async (e) => {
-      e.preventDefault();
-      const email = e.target.querySelector("input").value.trim();
-      const { error } = await db.auth.signInWithOtp({
-        email, options: { emailRedirectTo: location.origin + location.pathname },
-      });
-      el.innerHTML = error
-        ? `<span class="small" style="color:var(--danger)">${esc(error.message)}</span>`
-        : `<span class="muted small">Check ${esc(email)} for a sign-in link.</span>`;
-    };
-  }
+  } else el.innerHTML = "";
+}
+
+const HERO = `<div class="hero"><p class="word">SANS</p><p>filter maps for the shows you already watch.</p></div>`;
+
+// Signed out: the whole page is the sign-in form. Nothing else is visible without an account.
+function renderSignIn() {
+  view.innerHTML = `${HERO}
+    <form id="signin" class="card signin">
+      <h2>Sign in</h2>
+      <p class="muted small">Sans is invite-only for now. Use the email address you were invited with.</p>
+      <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@email.com"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password"></label>
+      <button class="primary">Sign in</button>
+      <button type="button" id="emailme">Email me a sign-in link instead</button>
+      <p class="muted small">First time, or forgot your password? Use the email link, then set a password on your Profiles page.</p>
+      <div id="msg"></div>
+    </form>`;
+  const form = view.querySelector("#signin");
+  const email = () => form.email.value.trim();
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!form.password.value) return showMsg("Type your password, or use the email link.", true);
+    showMsg("Signing in…");
+    const { error } = await db.auth.signInWithPassword({ email: email(), password: form.password.value });
+    // On success the auth listener re-renders the page.
+    if (error) showMsg(/invalid login/i.test(error.message)
+      ? "Wrong email or password. No password yet? Use the email link below." : error.message, true);
+  };
+  view.querySelector("#emailme").onclick = async () => {
+    if (!form.email.reportValidity()) return;
+    showMsg("Sending…");
+    const { error } = await db.auth.signInWithOtp({
+      email: email(), options: { emailRedirectTo: location.origin + location.pathname },
+    });
+    showMsg(error ? error.message : `Check ${email()} for a sign-in link.`, !!error);
+  };
+}
+
+function renderNotApproved() {
+  view.innerHTML = HERO + (member === null
+    ? notice("Couldn't check whether this account is approved. Check your connection and reload.", true)
+    : notice(`You're signed in as ${user.email}, but this account isn't approved for Sans yet. ` +
+             "Sans is invite-only for now: ask the person who invited you to add this email address."));
+}
+
+async function checkMember() {
+  const { data, error } = await db.rpc("is_member", { uid: user.id });
+  if (error) { console.warn("Sans: couldn't check access", error); return null; }
+  return data === true;
 }
 
 // The callback must not await Supabase calls: supabase-js runs it while holding its auth

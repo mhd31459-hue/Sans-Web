@@ -109,6 +109,10 @@ Deno.serve(async (req) => {
   const allowed = await hit(db, `req:${who}`, LIMITS.requests);
   if (allowed === null) return new Response("rate limiter unavailable", { status: 503, headers: CORS });
   if (!allowed) return new Response("rate limited", { status: 429, headers: { ...CORS, "Retry-After": "60" } });
+  // Invite-only: caption text is accepted only from an extension linked to an approved account.
+  const dev = await linkedDevice(db, req);
+  const denied = refuse(dev);
+  if (denied) return denied;
 
   let body: { service?: unknown; title?: unknown; cues?: unknown; name?: unknown };
   try { body = await req.json(); } catch { return new Response("bad json", { status: 400, headers: CORS }); }

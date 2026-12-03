@@ -46,6 +46,12 @@ function render() {
   $("confirmed").checked = p.settings.confirmedOnly;
 
   const a = state.account;
+  // Invite-only: nothing is filtered until this browser is linked to an approved account.
+  $("off").hidden = !!a && !notApproved;
+  $("off").innerHTML = notApproved
+    ? `<strong>Sans is off.</strong> ${esc(a?.email || "This account")} isn't approved yet. Sans is invite-only for now.`
+    : `<strong>Sans is off.</strong> It's invite-only for now. <a href="${SITE}" target="_blank">Sign in on the website</a>
+       with the account you were invited with, then open Profiles and click <em>Link</em>.`;
   $("account").innerHTML = a
     ? `<div class="cap">Account</div>${esc(a.email || "Linked")} · profiles sync with the website.
        <div class="row" style="margin-top:8px"><a href="${SITE}#/account" target="_blank">Edit on website</a>

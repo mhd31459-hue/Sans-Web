@@ -57,11 +57,14 @@ Deno.serve(async (req) => {
   }
 
   // ── everything else: a linked device ──
-  const token = req.headers.get("x-sans-device") ?? "";
-  if (!token.startsWith("sd_")) return json({ error: "not linked" }, 401);
-  const { data: dev } = await db.from("devices").select("id,user_id").eq("token_hash", await sha256(token)).maybeSingle();
-  if (!dev) return json({ error: "not linked" }, 401);   // unlinked on the website
-  const uid = dev.user_id as string;
+  const dev = await linkedDevice(db, req);
+  if (dev && b.action === "unlink") {   // always allowed, approved or not
+    await db.from("devices").delete().eq("id", dev.id);
+    return json({ ok: true });
+  }
+  const denied = refuse(dev);
+  if (denied) return denied;
+  const uid = dev!.uid;
   db.from("devices").update({ last_seen: new Date().toISOString() }).eq("id", dev.id).then(() => {});
 
   const listProfiles = async () => (await db.from("household_profiles").select(PROFILE_COLUMNS)

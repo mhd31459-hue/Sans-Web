@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
   // `ai` says what happened, so a silent failure (bad key, no credit) is visible.
   let ai = !apiKey ? "no key" : fresh.length < 40 ? "not enough new lines" : "";
   if (!ai) {
-    if (!await hit(db, `ai:${who}`, LIMITS.aiPerViewer)) ai = "viewer daily limit";
+    if (!await hit(db, `ai:${dev!.uid}`, LIMITS.aiPerViewer)) ai = "viewer daily limit";
     else if (!await hit(db, "ai:global", LIMITS.aiGlobal)) ai = "global daily limit";
     else ai = await draftScenes(fresh, apiKey!, segs, t.name ?? "");
   }

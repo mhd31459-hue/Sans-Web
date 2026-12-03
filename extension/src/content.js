@@ -157,13 +157,16 @@ function titleName() {
 // rather than retrying on every 3-second sync.
 let sending = false, backoffUntil = 0;
 async function sendCues(cues) {
-  if (!API_READY || !state.titleId || !cues.length || sending || Date.now() < backoffUntil) return false;
+  if (!API_READY || !state.titleId || !cues.length || sending || Date.now() < backoffUntil || state.locked) return false;
+  const headers = await auth();
+  if (!headers) return false;
   sending = true;
   try {
     const r = await fetch(`${API}/draft-map`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify({ service: adapter.name, title: state.titleId, name: titleName(), cues }),
     });
+    if (await refused(r)) return false;
     if (r.status === 429 || r.status === 503) {
       backoffUntil = Date.now() + 1000 * (+r.headers.get("Retry-After") || 60);
       return false;

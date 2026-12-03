@@ -217,16 +217,21 @@ async function syncTrack() {
 async function report(category, severity, span = null) {
   const v = mainVideo();
   if (!v || !state.titleId) { toast("Sans: no title found on this page."); return; }
+  if (state.locked === "approval") { toast(LOCKED.approval, 5000); return; }
+  state.locked = null;   // say it again if it's still not linked
+  const headers = await auth();
+  if (!headers) return;
   const t = v.currentTime;
   state.mine.push(reportSegment(t, category, severity, span));
   applyMap();
   if (!API_READY) return;
   try {
     const r = await fetch(`${API}/report`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify({ service: adapter.name, title: state.titleId, name: titleName(), t: +t.toFixed(2), category, severity,
         ...(span ? { start: span.start, end: span.end } : {}) }),
     });
+    if (await refused(r)) { state.mine = []; applyMap([]); return; }
     if (!r.ok) throw new Error(String(r.status));
     const body = await r.json();
     if (Array.isArray(body.segments)) applyMap(body.segments);

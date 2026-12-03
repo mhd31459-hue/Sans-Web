@@ -26,6 +26,9 @@ Deno.serve(async (req) => {
   const allowed = await hit(db, `report:${await clientKey(req)}`, LIMIT);
   if (allowed === null) return new Response("rate limiter unavailable", { status: 503, headers: CORS });
   if (!allowed) return new Response("rate limited", { status: 429, headers: { ...CORS, "Retry-After": "60" } });
+  // Invite-only: the extension must be linked to an approved account.
+  const denied = refuse(await linkedDevice(db, req));
+  if (denied) return denied;
 
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return new Response("bad json", { status: 400, headers: CORS }); }

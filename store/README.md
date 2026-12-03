@@ -49,7 +49,7 @@ HOW IT WORKS
 WHAT IT NEVER DOES
 • It never records, captures, copies or downloads video or audio.
 • Maps store only start time, end time and category, never subtitle text.
-• No ads, analytics or tracking. Accounts are optional, only for syncing profiles and rating scenes.
+• No ads, analytics or tracking.
 
 COMMUNITY MAPS
 Anyone can view maps at https://mhd31459-hue.github.io/Sans-Web and sign in to confirm, correct or add scenes.

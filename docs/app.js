@@ -94,8 +94,10 @@ db.auth.onAuthStateChange((_e, session) => {
   user = session?.user ?? null;
   const run = ++authRun;
   setTimeout(async () => {
+    const approved = user ? await checkMember().catch(() => null) : false;
     try { await loadMyVotes(); } catch (err) { console.warn("Sans: couldn't load your votes", err); }
     if (run !== authRun) return;   // a newer sign-in/out arrived meanwhile
+    member = approved;
     renderAuth();
     route();
   }, 0);

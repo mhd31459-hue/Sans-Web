@@ -111,10 +111,6 @@ Deno.serve(async (req) => {
       if (se) return json({ error: "rating failed" }, 500);
       return json({ ok: true });
     }
-
-    case "unlink":
-      await db.from("devices").delete().eq("id", dev.id);
-      return json({ ok: true });
   }
   return json({ error: "unknown action" }, 400);
 });

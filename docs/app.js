@@ -319,8 +319,23 @@ async function renderAccount() {
       ${devices.map(d => `<tr><td>${esc(d.label)}</td><td>${new Date(d.created_at).toLocaleDateString()}</td>
         <td>${new Date(d.last_seen).toLocaleDateString()}</td><td><button data-unlink="${d.id}">Unlink</button></td></tr>`).join("")}
       </tbody></table></div>` : `<p class="muted small">None yet.</p>`}
+    <h2>Password</h2>
+    <form id="pw" class="card form">
+      <label>New password<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label>
+      <label>Again<input name="pw2" type="password" minlength="8" required autocomplete="new-password"></label>
+      <button class="primary">Set password</button></form>
+    <p class="muted small">Then sign in with ${esc(user.email)} and this password, with no email to wait for.</p>
     <div id="msg"></div>`;
 
+  view.querySelector("#pw").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.pw.value !== f.pw2.value) return showMsg("The two passwords don't match.", true);
+    const { error } = await db.auth.updateUser({ password: f.pw.value });
+    if (error) return showMsg("Couldn't set the password: " + error.message, true);
+    f.reset();
+    showMsg("Password set.");
+  };
   view.querySelector("#addp")?.addEventListener("click", addProfile);
   view.querySelectorAll("[data-unlink]").forEach(b => b.onclick = async () => {
     const { error } = await db.from("devices").delete().eq("id", b.dataset.unlink);

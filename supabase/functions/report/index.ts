@@ -6,7 +6,7 @@
 // moments before and just after the key press. Reports near each other for the same
 // category are merged, so several viewers flagging one scene make one segment.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { CORS, hit, clientKey, TITLE_ID } from "../_shared/guard.ts";
+import { CORS, hit, clientKey, TITLE_ID, linkedDevice, refuse } from "../_shared/guard.ts";
 import { titleMap } from "../_shared/segments.ts";
 
 // A viewer reacts after the fact: cover what they just saw, and (for scenes) a little

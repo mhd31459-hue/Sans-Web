@@ -123,9 +123,10 @@ async function auth() {
 // 401: unlinked on the website; 403: the account isn't (or is no longer) approved.
 async function refused(r) {
   if (r.status !== 401 && r.status !== 403) return false;
-  await noteRefusal(r.status);
   applyMap([]);
-  locked(r.status === 401 ? "signin" : "approval");
+  // 401 forgets the link; that storage change reloads the map, which shows the notice.
+  if (r.status === 401) await noteRefusal(401);
+  else locked("approval");
   return true;
 }
 

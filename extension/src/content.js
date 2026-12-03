@@ -8,7 +8,7 @@ import { disney } from "./adapters/disney.js";
 import { netflix } from "./adapters/netflix.js";
 import { API } from "./config.js";
 import { installReportHotkey, reportSegment, toast, fmt } from "./report.js";
-import { activeSettings, refresh as refreshAccount, rate } from "./account.js";
+import { activeSettings, refresh as refreshAccount, rate, deviceToken, noteRefusal } from "./account.js";
 import { LABELS, STRENGTH } from "./profiles.js";
 
 // The config ships with a placeholder. Until it's replaced, make NO network requests —

@@ -52,7 +52,8 @@ WHAT IT NEVER DOES
 • No ads, analytics or tracking.
 
 COMMUNITY MAPS
-Anyone can view maps at https://mhd31459-hue.github.io/Sans-Web and sign in to confirm, correct or add scenes.
+INVITE-ONLY
+Sans is a private test. It does nothing until you sign in at https://mhd31459-hue.github.io/Sans-Web with an approved account and link the extension. Approved accounts can also confirm, correct or add scenes there.
 
 This is an early, non-commercial test. It is not affiliated with Netflix, Amazon or Disney.
 Source code: https://github.com/mhd31459-hue/Sans-Web

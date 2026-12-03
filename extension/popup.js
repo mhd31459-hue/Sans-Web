@@ -92,5 +92,11 @@ $("confirmed").onchange = async (e) => { current().settings.confirmedOnly = e.ta
 
 state = await loadState();
 render();
-// Pick up changes made on the website since the popup last opened.
-if (state.account) refresh().then(async (ok) => { if (ok) { state = await loadState(); render(); } }).catch(err => status(err.message, true));
+// Pick up changes made on the website since the popup last opened. This also finds out
+// whether the account is (still) approved, or was unlinked on the website.
+if (state.account) refresh().then(async (ok) => { if (ok) { state = await loadState(); render(); } })
+  .catch(async (err) => {
+    if (err.message === "not approved") notApproved = true;
+    else status(err.message, true);
+    state = await loadState(); render();
+  });

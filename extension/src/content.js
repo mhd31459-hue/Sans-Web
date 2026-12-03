@@ -296,6 +296,8 @@ if (adapter) {
   loadProfile();
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && (changes.profiles || changes.activeProfile)) loadProfile();
+    // Linked (or unlinked) on the website while this tab was open: start (or stop) at once.
+    if (area === "local" && changes.account) loadMap();
   });
   refreshAccount().catch(() => { /* offline or not linked: use the cached profiles */ });
   loadMap();

@@ -89,7 +89,8 @@ function tick() {
   // Only undo a mute WE applied — never unmute a viewer who muted themselves.
   if (mute && !v.muted) { v.muted = true; state.weMuted = true; }
   else if (!mute && state.weMuted) { v.muted = false; state.weMuted = false; }
-  ensureCover().style.display = cover ? "flex" : "none";
+  if (cover) ensureCover().style.display = "block";
+  else if (state.cover) state.cover.style.display = "none";
 }
 
 // ── Caption collection for AI drafting ──────────────────────────────────────

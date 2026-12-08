@@ -144,7 +144,7 @@ async function refused(r) {
 }
 
 async function loadMap() {
-  state.mine = []; state.lastFiltered = null; state.locked = null;
+  state.mine = []; state.lastFiltered = null; state.locked = null; state.active = false;
   applyMap([]);
   state.titleId = adapter.titleId(location);
   if (!state.titleId || !API_READY) return;

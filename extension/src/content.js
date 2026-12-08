@@ -27,6 +27,7 @@ const state = {
   offset: null,       // player time − file time, measured from on-screen captions
   align: null,        // last alignment result, for debugging
   sentUpTo: 0,        // how many track cues have been sent
+  active: false,      // linked, approved, and the server answered for this title
 };
 window.__sansDebug = state;
 

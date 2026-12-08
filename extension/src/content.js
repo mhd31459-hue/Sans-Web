@@ -62,11 +62,19 @@ function noteFiltered(t) {
   state.lastFiltered = { category: s.category, action, start: s.start, end: s.end, at: Date.now() };
 }
 
+const noticeDue = noticeGate();
 function tick() {
   const v = mainVideo();
-  if (!v || !state.segments.length) return;
-  const { mute, cover, skipTo } = decide(v.currentTime, state.segments, state.prefs);
-  if (mute || cover || skipTo !== null) noteFiltered(v.currentTime);
+  const { mute, cover, skipTo } = decide(v?.currentTime ?? -1, state.segments, state.prefs);
+  const altering = mute || cover || skipTo !== null;
+  // Before anything is altered: the required notice at the start of the showing.
+  if (noticeDue({
+    titleId: state.titleId, altering, now: Date.now(),
+    video: v && { t: v.currentTime, duration: v.duration, playing: !v.paused && !document.hidden },
+    active: state.active && CATEGORIES.some(c => state.prefs[c]?.action !== "off"),
+  })) showNotice();
+  if (!v) return;
+  if (altering) noteFiltered(v.currentTime);
   if (skipTo !== null && skipTo > v.currentTime + 0.05) {
     if (adapter.seekViaPage) {
       // Ask the page-context script to seek with the service's own player API; don't

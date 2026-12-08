@@ -187,7 +187,7 @@ async function sendCues(cues) {
     }
     if (!r.ok) return false;
     const body = await r.json();
-    if (Array.isArray(body.segments)) applyMap(body.segments);
+    if (Array.isArray(body.segments)) { applyMap(body.segments); state.active = true; }
     return true;
   } catch { return false; } finally { sending = false; }
 }

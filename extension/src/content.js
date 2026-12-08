@@ -40,9 +40,10 @@ function ensureCover() {
   if (state.cover?.isConnected) return state.cover;
   const host = adapter.playerContainer() || document.body;
   const el = document.createElement("div");
-  el.style.cssText = "position:absolute;inset:0;background:#000;z-index:2147483646;display:none;" +
-    "align-items:center;justify-content:center;color:#888;font:14px system-ui;pointer-events:none";
-  el.textContent = "Filtered";
+  // Plain black, deliberately with no text or image. The Family Movie Act protects making
+  // parts of a film imperceptible, not adding content over it (17 U.S.C. 110(11)). The
+  // notice at the start (notice.js) tells viewers the screen may go black.
+  el.style.cssText = "position:absolute;inset:0;background:#000;z-index:2147483646;display:none;pointer-events:none";
   if (getComputedStyle(host).position === "static") host.style.position = "relative";
   host.appendChild(el);
   return (state.cover = el);

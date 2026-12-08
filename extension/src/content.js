@@ -153,7 +153,7 @@ async function loadMap() {
   try {
     const r = await fetch(`${API}/map?service=${adapter.name}&title=${encodeURIComponent(state.titleId)}`, { headers });
     if (await refused(r)) return;
-    if (r.ok) applyMap((await r.json()).segments || []);
+    if (r.ok) { applyMap((await r.json()).segments || []); state.active = true; }
   } catch { /* offline / no map yet — play unfiltered */ }
 }
 

@@ -55,7 +55,7 @@ const fmt = (s) => {
 // Shown in the browser's TOP LAYER (popover) where supported: above the player, its
 // controls and full screen, whatever their stacking. Attaching inside the player's own
 // container (v0.4.0) left the box clipped or buried there.
-function mount(el) {
+export function mount(el) {
   const fs = document.fullscreenElement;
   if (el.showPopover) {
     el.popover = "manual";

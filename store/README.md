@@ -45,6 +45,7 @@ HOW IT WORKS
 • Sans uses the service's own player controls to mute, skip or cover each marked moment.
 • Profiles: pick who's watching from the Sans icon. Each profile sets mute, skip or cover per category, and how strong something must be before it's filtered (mild and up, moderate and up, or strong only). Kids, Teens and Adults presets included.
 • Something slipped through? Press Option/Alt+M, pick what it was and how strong. It's filtered right away for you and everyone after you. Right after Sans filters something, the same key lets you rate it.
+• As a filtered showing starts, Sans says so for a few seconds: the showing is altered from what the director or copyright holder intended.
 
 WHAT IT NEVER DOES
 • It never records, captures, copies or downloads video or audio.

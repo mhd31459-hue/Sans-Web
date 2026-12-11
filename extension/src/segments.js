@@ -12,6 +12,12 @@ const actionOf = (prefs, category) => {
   const v = prefs?.[category];
   return (typeof v === "string" ? v : v?.action) ?? "off";
 };
+// A word found in the subtitles ("spread my legs" in the sex category) is muted, never
+// skipped or covered: there's no scene to jump past or hide, only the word to silence.
+export const actionFor = (prefs, seg) => {
+  const a = actionOf(prefs, seg.category);
+  return seg.source === "captions" && a !== "off" ? "mute" : a;
+};
 
 // The segments this profile filters, merged. Filter BEFORE merging: merging first would
 // let a strong segment's severity spread over a mild neighbour the profile allows.

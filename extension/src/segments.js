@@ -52,12 +52,16 @@ export function decide(t, segments, prefs = DEFAULT_PREFS) {
 }
 
 // Merge overlapping/adjacent segments of the same category (AI drafts often fragment).
+// Subtitle words merge only with words, and scenes with scenes, because a word is
+// always muted while a scene may be skipped (actionFor).
 export function normalize(segments, gap = 1.0) {
   const out = [];
-  const sorted = [...segments].filter(s => s.end > s.start).sort((a, b) => a.category.localeCompare(b.category) || a.start - b.start);
+  const word = (s) => s.source === "captions" ? 1 : 0;
+  const sorted = [...segments].filter(s => s.end > s.start)
+    .sort((a, b) => a.category.localeCompare(b.category) || word(a) - word(b) || a.start - b.start);
   for (const s of sorted) {
     const last = out[out.length - 1];
-    if (last && last.category === s.category && s.start <= last.end + gap) {
+    if (last && last.category === s.category && word(last) === word(s) && s.start <= last.end + gap) {
       last.end = Math.max(last.end, s.end);
       last.severity = Math.max(last.severity ?? 1, s.severity ?? 1);
     } else out.push({ ...s });

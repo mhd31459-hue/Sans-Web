@@ -1,6 +1,7 @@
 // Pure caption logic (no DOM, so it runs in Node tests):
 //  - parse TTML/DFXP (Prime) and WebVTT (Disney+) caption files the player downloads
 //  - align the file's timeline to the player's clock using captions seen on screen
+import { wordSegments } from "./words.js";
 
 const decode = (s) => s
   .replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "")

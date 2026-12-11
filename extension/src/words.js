@@ -123,16 +123,11 @@ export const blasphemyHits = (spoken) => phraseHits(BLASPHEMY, "blasphemy", spok
 export const sexualHits = (spoken) => phraseHits(SEXUAL, "sex", spoken, wienerHits(spoken));
 
 // ── What's spoken ─────────────────────────────────────────────────────────────
-// Captions also show what isn't said: sound cues, music, speaker tags. Brackets and
-// parentheses usually hold sound cues ("[gunshot]", "(whispering)"), so they're dropped,
-// UNLESS what's inside is on a list: "[fuckin']" is a muttered word, and must be muted.
-const listed = (s) => profanityHits(s).length > 0 || blasphemyHits(s).length > 0 || sexualHits(s).length > 0;
-const keepIfListed = (_, inside) => listed(inside.trim()) ? ` ${inside.trim()} ` : " ";
-
+// Captions also show what isn't said: sound cues, music, speaker tags.
 export function spokenText(text) {
   return text
-    .replace(/\[([^\]]*)\]/g, keepIfListed)       // [gunshot], [Disa]; kept: [fuckin']
-    .replace(/\(([^)]*)\)/g, keepIfListed)        // (whispering); kept: (oh my God)
+    .replace(/\[[^\]]*\]/g, " ")             // [gunshot], [Disa]
+    .replace(/\([^)]*\)/g, " ")              // (whispering)
     .replace(/[♪♫]+/g, " ")
     .replace(/\s+/g, " ").trim()                 // trim BEFORE speaker tags, or "[x] NAME:" slips through
     .replace(/(^|-\s*)[A-Z][A-Z0-9 .'-]{1,24}:\s*/g, "$1")   // "SOLDIER: ", "- MAN 2: "

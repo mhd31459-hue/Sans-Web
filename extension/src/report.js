@@ -8,6 +8,7 @@
 // server as a draft for others to tighten. Plain DOM, no service-specific code, so it
 // ports to Firefox and Safari unchanged.
 import { LABELS, RUBRIC, STRENGTH } from "./profiles.js";
+import { spokenText as spoken } from "./words.js";
 
 // Seconds [before, after] the key press. Must match supabase/functions/report/index.ts.
 export const REPORT_WINDOW = {

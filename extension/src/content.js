@@ -60,7 +60,7 @@ function applyMap(serverSegments) {
 function noteFiltered(t) {
   const s = state.segments.find(x => t >= x.start && t < x.end);
   if (!s) return;
-  const action = state.prefs[s.category]?.action;
+  const action = actionFor(state.prefs, s);
   state.lastFiltered = { category: s.category, action, start: s.start, end: s.end, at: Date.now() };
 }
 

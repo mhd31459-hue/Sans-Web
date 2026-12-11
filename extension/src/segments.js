@@ -31,7 +31,7 @@ export function decide(t, segments, prefs = DEFAULT_PREFS) {
   let mute = false, cover = false, skipTo = null;
   for (const s of segments) {
     if (t < s.start || t >= s.end) continue;
-    const action = actionOf(prefs, s.category);
+    const action = actionFor(prefs, s);
     if (action === "mute") mute = true;
     else if (action === "cover") { cover = true; mute = true; }   // covering also mutes: a hidden scene with audible sex/violence isn't filtered
     else if (action === "skip") skipTo = Math.max(skipTo ?? 0, s.end);

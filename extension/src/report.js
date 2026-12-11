@@ -21,12 +21,10 @@ export const reportSegment = (t, category, severity = 2, span = null) => ({
   category, severity, source: "report", mine: true,
 });
 
-// Words people actually hear: drop sound cues, music and speaker tags (as the server does).
-export function spoken(text) {
-  return text.replace(/\[[^\]]*\]/g, " ").replace(/\([^)]*\)/g, " ").replace(/[♪♫]+/g, " ")
-    .replace(/\s+/g, " ").trim()
-    .replace(/(^|-\s*)[A-Z][A-Z0-9 .'-]{1,24}:\s*/g, "$1").replace(/\s+/g, " ").trim();
-}
+// Words people actually hear: sound cues, music and speaker tags dropped, exactly as the
+// server does it (one shared file, words.js).
+export { spokenText as spoken } from "./words.js";
+import { spokenText as spoken } from "./words.js";
 
 // When a word in a subtitle line was said, estimated from its position in the line.
 // Same model as the server's word list (supabase/functions/_shared/profanity.ts): speech

@@ -42,7 +42,7 @@ export function decide(t, segments, prefs = DEFAULT_PREFS) {
     while (moved) {
       moved = false;
       for (const s of segments) {
-        if (actionOf(prefs, s.category) === "skip" && skipTo >= s.start && skipTo < s.end) {
+        if (actionFor(prefs, s) === "skip" && skipTo >= s.start && skipTo < s.end) {
           skipTo = s.end; moved = true;
         }
       }

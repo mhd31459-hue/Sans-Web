@@ -33,6 +33,11 @@ Every segment has a strength: 1 mild, 2 moderate, 3 strong (definitions in
   Claude for scenes, or by the viewer who reported it. The lists are `extension/src/words.js`,
   copied byte for byte to `supabase/functions/_shared/words.js` (a test checks). A word from
   the subtitles is always muted, even in a category the profile skips or covers.
+- **Staying in step**: the map is drafted against the caption file at one offset, but the
+  player's clock can move later (an ad break stitched into the timeline, drift, another viewer's
+  starting point). Every on-screen caption is matched to the file, and the playhead is read on
+  the map's clock (`offsetAt()` / `mapClock()` in `extension/src/captions-core.js`). Needs
+  subtitles on; without them the map is used as is. Jumps of 2 s or more are logged to the console.
 - **Family Movie Act notice**: whenever Sans may alter a showing, it says so for 8 seconds as
   the film starts (`extension/src/notice.js`, 15 U.S.C. 1114(3)(B)), and "cover" is plain
   black with nothing drawn over the picture (17 U.S.C. 110(11) protects making parts

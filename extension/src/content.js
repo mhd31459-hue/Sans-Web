@@ -2,7 +2,7 @@
 // title, and applies it by MUTING, SEEKING, or COVERING the player — the same controls
 // a viewer has. It never reads, captures, copies, or decrypts the video.
 import { decide, prepare, actionFor, DEFAULT_PREFS } from "./segments.js";
-import { parseTTML, parseVTT, looksLikeCaptions, estimateOffset } from "./captions-core.js";
+import { parseTTML, parseVTT, looksLikeCaptions, estimateOffset, offsetReader, offsetAt, mapClock } from "./captions-core.js";
 import { prime } from "./adapters/prime.js";
 import { disney } from "./adapters/disney.js";
 import { netflix } from "./adapters/netflix.js";
@@ -27,15 +27,40 @@ const state = {
   offset: null,       // player time − file time, measured from on-screen captions
   align: null,        // last alignment result, for debugging
   sentUpTo: 0,        // how many track cues have been sent
+  // Staying in step for the whole film (see "Keeping in step" in captions-core.js):
+  samples: [],        // { t, d } offset readings from on-screen captions, sorted by t
+  sampled: 0,         // how many of state.cues have been read for them
+  reader: null,       // offsetReader for the current caption file
+  mapOffset: null,    // the offset the map's words were drafted with (mapClock)
+  mapKey: "",         // what mapOffset was worked out from
+  shift: 0,           // player clock − map clock right now (0 when in step)
   active: false,      // linked, approved, and the server answered for this title
 };
 window.__sansDebug = state;
 
 function mainVideo() {
-  // Services often keep several <video> elements (trailers, ads). Use the largest playing one.
+  // Services often keep several <video> elements (trailers, ads). Use the largest PLAYING
+  // one, so a paused ad or preview player left in the page never stands in for the film.
+  const playing = (v) => (v.paused || v.ended ? 0 : 1);
   return [...document.querySelectorAll("video")]
     .filter(v => v.readyState > 0)
-    .sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0] || null;
+    .sort((a, b) => playing(b) - playing(a) || b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0] || null;
+}
+
+// Where the playhead is on the MAP's clock. The map was drafted against the caption file
+// at one offset; the player may now be ahead or behind it (an ad break, drift, another
+// viewer's starting point), and on-screen captions say by how much. Without subtitles on,
+// there's nothing to measure, so the map is used as it is.
+function shiftAt(t) {
+  const base = state.mapOffset ?? state.offset;
+  if (base === null) return 0;
+  const live = offsetAt(state.samples, t) ?? state.offset;
+  const shift = live === null ? 0 : live - base;
+  return Math.abs(shift) < 0.4 ? 0 : shift;     // ignore reading jitter
+}
+function mapNow() {
+  const v = mainVideo();
+  return v ? v.currentTime - state.shift : 0;
 }
 
 function ensureCover() {
@@ -53,7 +78,7 @@ function ensureCover() {
 
 // Recompute what the active profile filters. Called when the map or the profile changes.
 function applyMap(serverSegments) {
-  if (serverSegments) state.raw = serverSegments;
+  if (serverSegments) { state.raw = serverSegments; state.mapKey = ""; }
   state.segments = prepare([...state.raw, ...state.mine], state.prefs);
 }
 
@@ -67,7 +92,14 @@ function noteFiltered(t) {
 const noticeDue = noticeGate();
 function tick() {
   const v = mainVideo();
-  const { mute, cover, skipTo } = decide(v?.currentTime ?? -1, state.segments, state.prefs);
+  if (v) {
+    const shift = shiftAt(v.currentTime);
+    if (Math.abs(shift - state.shift) > 2)
+      console.info(`Sans: subtitles moved ${(shift - state.shift).toFixed(1)}s at ${fmt(v.currentTime)} (ad break or drift); filtering follows them.`);
+    state.shift = shift;
+  }
+  const t = v ? v.currentTime - state.shift : -1;     // on the map's clock
+  const { mute, cover, skipTo } = decide(t, state.segments, state.prefs);
   const altering = mute || cover || skipTo !== null;
   // Before anything is altered: the required notice at the start of the showing.
   if (noticeDue({
@@ -76,16 +108,17 @@ function tick() {
     active: state.active && CATEGORIES.some(c => state.prefs[c]?.action !== "off"),
   })) showNotice();
   if (!v) return;
-  if (altering) noteFiltered(v.currentTime);
-  if (skipTo !== null && skipTo > v.currentTime + 0.05) {
+  if (altering) noteFiltered(t);
+  const to = skipTo === null ? null : skipTo + state.shift;    // back on the player's clock
+  if (to !== null && to > v.currentTime + 0.05) {
     if (adapter.seekViaPage) {
       // Ask the page-context script to seek with the service's own player API; don't
       // re-ask every tick while the seek is in flight.
-      if (state.pendingSeek !== skipTo || Date.now() - state.pendingSeekAt > 1500) {
-        state.pendingSeek = skipTo; state.pendingSeekAt = Date.now();
-        window.postMessage({ __sansSeek: true, to: skipTo }, location.origin);
+      if (state.pendingSeek !== to || Date.now() - state.pendingSeekAt > 1500) {
+        state.pendingSeek = to; state.pendingSeekAt = Date.now();
+        window.postMessage({ __sansSeek: true, to }, location.origin);
       }
-    } else v.currentTime = skipTo;
+    } else v.currentTime = to;
     return;
   }
   // Only undo a mute WE applied — never unmute a viewer who muted themselves.
@@ -205,6 +238,7 @@ window.addEventListener("message", (e) => {
   const seen = new Set(state.track.map(c => c.start.toFixed(2) + c.text));
   for (const c of fresh) if (!seen.has(c.start.toFixed(2) + c.text)) state.track.push(c);
   state.track.sort((a, b) => a.start - b.start);
+  state.reader = null; state.samples = []; state.sampled = 0; state.mapKey = "";
   syncTrack();
 });
 
@@ -218,10 +252,27 @@ async function syncTrack() {
     state.offset = state.align.offset;
     state.sentUpTo = 0;
   }
+  keepInStep();
   const batch = state.track.slice(state.sentUpTo).map(c => ({
     t: +(c.start + state.offset).toFixed(2), end: +(c.end + state.offset).toFixed(2), text: c.text,
   }));
   if (batch.length && await sendCues(batch)) state.sentUpTo = state.track.length;
+}
+
+// Read every new on-screen caption against the file, and work out the map's clock once
+// per map and file. Runs every 3 s with syncTrack.
+function keepInStep() {
+  state.reader ??= offsetReader(state.track);
+  let unsorted = false;
+  for (; state.sampled < state.cues.length; state.sampled++) {
+    const r = state.reader(state.cues[state.sampled]);
+    if (!r) continue;
+    if (state.samples.length && r.t < state.samples[state.samples.length - 1].t) unsorted = true;
+    state.samples.push(r);
+  }
+  if (unsorted) state.samples.sort((a, b) => a.t - b.t);
+  const key = `${state.raw.length}:${state.track.length}`;
+  if (state.mapKey !== key) { state.mapKey = key; state.mapOffset = mapClock(state.track, state.raw); }
 }
 
 // ── "Missed one" report (Alt/Option+M, then the category, then how strong) ──
@@ -233,7 +284,7 @@ async function report(category, severity, span = null) {
   if (!v || !state.titleId) { toast("Sans: no title found on this page."); return; }
   const headers = await auth();
   if (!headers) return;
-  const t = v.currentTime;
+  const t = v.currentTime - state.shift;     // on the map's clock, like everything in it
   state.mine.push(reportSegment(t, category, severity, span));
   applyMap();
   if (!API_READY) return;
@@ -277,13 +328,14 @@ async function rateRecent(r, severity) {
     : "Sans: unfiltered for you. It's removed for everyone once a few more viewers agree.", 5000);
 }
 
-// The last few subtitle lines before the playhead, on the player's clock, for picking the
-// exact word that slipped through. The caption FILE once aligned (exact start and end),
-// else the lines read off the screen (end = the next line, capped).
+// The last few subtitle lines before the playhead, on the MAP's clock (now = mapNow()), for
+// picking the exact word that slipped through. The caption FILE once aligned (exact start
+// and end), else the lines read off the screen (end = the next line, capped).
 function recentLines(now, back = 25, max = 6) {
   let ls;
-  if (state.offset !== null && state.track.length)
-    ls = state.track.map(c => ({ start: c.start + state.offset, end: c.end + state.offset, text: c.text }));
+  const base = state.mapOffset ?? state.offset;
+  if (base !== null && state.track.length)
+    ls = state.track.map(c => ({ start: c.start + base, end: c.end + base, text: c.text }));
   else ls = state.cues.map((c, i) => ({ start: c.t, end: Math.min(state.cues[i + 1]?.t ?? c.t + 3, c.t + 4), text: c.text }));
   return ls.filter(l => l.start <= now + 0.5 && l.end >= now - back).slice(-max);
 }
@@ -319,8 +371,8 @@ if (adapter) {
     onRate: rateRecent,
     // Offer "rate it" for 20s after something was filtered.
     recent: () => state.lastFiltered && Date.now() - state.lastFiltered.at < 20000 ? state.lastFiltered : null,
-    lines: () => recentLines(mainVideo()?.currentTime ?? 0),
-    now: () => mainVideo()?.currentTime ?? 0,
+    lines: () => recentLines(mapNow()),
+    now: mapNow,
     hold,
     blocked: () => state.locked ? LOCKED[state.locked] : null,
   });
@@ -338,7 +390,8 @@ if (adapter) {
     lastHref = location.href;
     const next = adapter.titleId(location);
     if (next !== state.titleId) {
-      Object.assign(state, { cues: [], track: [], offset: null, align: null, sentUpTo: 0 });
+      Object.assign(state, { cues: [], track: [], offset: null, align: null, sentUpTo: 0,
+        samples: [], sampled: 0, reader: null, mapOffset: null, mapKey: "", shift: 0 });
       loadMap();
     }
   }, 500);

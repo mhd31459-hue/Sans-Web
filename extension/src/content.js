@@ -161,7 +161,7 @@ async function loadMap() {
 // A bare service name is sent as "" so the server keeps any real name it already has.
 function titleName() {
   const fromPlayer = adapter.titleName?.();
-  const name = (fromPlayer || document.title).replace(/^Watch\s+/i, "")
+  const name = (fromPlayer || document.title).replace(/^Watch\s+/i, "").replace(/^(Prime Video|Disney\+|Netflix):\s*/i, "")
     .replace(/\s*[|–-]\s*(Prime Video|Disney\+|Netflix).*$/i, "").trim().slice(0, 200);
   return /^(netflix|prime video|disney\+|amazon\.com)?$/i.test(name) ? "" : name;
 }

@@ -1,7 +1,7 @@
 // Content script: finds the service's own <video>, fetches the community map for this
 // title, and applies it by MUTING, SEEKING, or COVERING the player — the same controls
 // a viewer has. It never reads, captures, copies, or decrypts the video.
-import { decide, prepare, DEFAULT_PREFS } from "./segments.js";
+import { decide, prepare, actionFor, DEFAULT_PREFS } from "./segments.js";
 import { parseTTML, parseVTT, looksLikeCaptions, estimateOffset } from "./captions-core.js";
 import { prime } from "./adapters/prime.js";
 import { disney } from "./adapters/disney.js";

@@ -100,7 +100,7 @@ function wienerHits(spoken) {
   const out = [];
   for (const m of spoken.matchAll(WIENER)) {
     const before = spoken.slice(0, m.index);
-    if (/(?:oscar\s+may?er|mr\.?|mrs\.?|ms\.?|dr\.?|anthony)\s*$/i.test(before)) continue;
+    if (/(?:oscar\s+m[ae]yer|mr\.?|mrs\.?|ms\.?|dr\.?|anthony)\s*$/i.test(before)) continue;
     if (/^[A-Z]/.test(m[0]) && /[a-z,]\s+$/.test(before)) continue;
     out.push({ i: m.index ?? 0, len: m[0].length, severity: 1, category: "sex" });
   }

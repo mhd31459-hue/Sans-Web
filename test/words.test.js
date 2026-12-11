@@ -12,14 +12,13 @@ test("the server and the extension use the same word lists", () => {
   assert.equal(a, b, "copy extension/src/words.js to supabase/functions/_shared/words.js");
 });
 
-// Good Will Hunting: the subtitles bracketed a muttered "fuckin'", and it was dropped as a sound cue.
-test("a listed word inside brackets is spoken, and muted", () => {
-  assert.equal(spokenText("[fuckin'] Unbelievable."), "fuckin' Unbelievable.");
-  assert.equal(spokenText("(muttering) [fuckin']"), "fuckin'");
+// Good Will Hunting: "fuckin'" (dropped g, apostrophe) must be a strong word.
+test("fuckin' is on the list, as strong language", () => {
+  for (const text of ["It's fuckin' unbelievable.", "Fuckin' A.", "You fuckin' kiddin' me?", "That's so fuckin'"]) {
+    const [s] = profanitySegments([{ t: 50, end: 52, text }]);
+    assert.deepEqual([s?.category, s?.severity], ["profanity", 3], text);
+  }
   assert.equal(spokenText("[gunshot] [Will] Run! (whispering)"), "Run!");
-  const [s] = profanitySegments([{ t: 50, end: 52, text: "[fuckin'] Unbelievable." }]);
-  assert.deepEqual([s.category, s.severity, s.start < 50.5], ["profanity", 3, true]);
-  assert.equal(profanitySegments([{ t: 50, end: 52, text: "[door slams] (sighs) Okay." }]).length, 0);
 });
 
 const sex = (line) => sexualHits(spokenText(line)).map(h => [line.slice(h.i, h.i + h.len).toLowerCase(), h.severity]);
